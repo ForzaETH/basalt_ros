@@ -15,7 +15,7 @@
 
 #ifndef BASALT_ROS__VIO_PUBLISHER_HPP_
 #define BASALT_ROS__VIO_PUBLISHER_HPP_
-#include <tf2_ros/transform_broadcaster.h>
+#include <tf2_ros/transform_broadcaster.hpp>
 
 #include <array>
 #include <memory>
