@@ -17,6 +17,7 @@
 
 #include <functional>
 #include <stdexcept>
+#include <rclcpp/version.h>
 
 using namespace std::placeholders;
 
@@ -27,13 +28,24 @@ ImageSubscriber::ImageSubscriber(
   const std::string & topic_right)
 : node_(node)
 {
-  subs_.push_back(
-    std::make_shared<message_filters::Subscriber<Image>>(node_, topic_left));
-  subs_.push_back(
-    std::make_shared<message_filters::Subscriber<Image>>(node, topic_right));
-  sync_ = std::make_shared<message_filters::TimeSynchronizer<Image, Image>>(
-    *subs_[0], *subs_[1], 100);
-  sync_->registerCallback(std::bind(&ImageSubscriber::callback, this, _1, _2));
+  #if RCLCPP_VERSION_GTE(28, 0, 0) // Jazzy and later require QoS with queue size first
+    const rclcpp::QoS qos(10);
+    subs_.push_back(
+      std::make_shared<message_filters::Subscriber<Image>>(node_, topic_left, qos));
+    subs_.push_back(
+      std::make_shared<message_filters::Subscriber<Image>>(node, topic_right, qos));
+    sync_ = std::make_shared<message_filters::TimeSynchronizer<Image, Image>>(
+      100, *subs_[0], *subs_[1]);
+    sync_->registerCallback(std::bind(&ImageSubscriber::callback, this, _1, _2));
+  #else
+      subs_.push_back(
+      std::make_shared<message_filters::Subscriber<Image>>(node_, topic_left));
+    subs_.push_back(
+      std::make_shared<message_filters::Subscriber<Image>>(node, topic_right));
+    sync_ = std::make_shared<message_filters::TimeSynchronizer<Image, Image>>(
+      *subs_[0], *subs_[1], 100);
+    sync_->registerCallback(std::bind(&ImageSubscriber::callback, this, _1, _2));
+  #endif
   lastTime_ = node_->now();
 }
 

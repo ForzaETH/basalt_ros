@@ -13,10 +13,17 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// Seperate handling between Humble and Lyrical
+#if __has_include(<cv_bridge/cv_bridge.hpp>)
+#include <cv_bridge/cv_bridge.hpp>
+#else
 #include <cv_bridge/cv_bridge.h>
-#include <message_filters/subscriber.h>
-#include <message_filters/sync_policies/exact_time.h>
-#include <message_filters/synchronizer.h>
+#endif
+
+#include <rclcpp/version.h>
+#include <message_filters/subscriber.hpp>
+#include <message_filters/sync_policies/exact_time.hpp>
+#include <message_filters/synchronizer.hpp>
 
 #include <basalt_vio_msgs/msg/optical_flow_result.hpp>
 #include <image_transport/image_transport.hpp>
@@ -38,12 +45,20 @@ public:
 
   {
     sync_ = std::make_shared<Sync>(10);
-    const auto qos = rmw_qos_profile_default;
+    #if RCLCPP_VERSION_GTE(28, 0, 0)
+      const rclcpp::QoS qos(10);
+    #else
+      const auto qos = rmw_qos_profile_default;
+    #endif
     imageSub_ = std::make_shared<message_filters::Subscriber<Image>>(
       this, "left_image", qos);
     flowSub_ = std::make_shared<message_filters::Subscriber<OptFlow>>(
       this, "optical_flow", qos);
-    imagePub_ = image_transport::create_publisher(this, "flow_image", qos);
+    #if RCLCPP_VERSION_GTE(28, 0, 0)  // Jazzy and later take node interfaces, not Node *
+        imagePub_ = image_transport::create_publisher(*this, "flow_image", qos);
+    #else
+        imagePub_ = image_transport::create_publisher(this, "flow_image", qos);
+    #endif
     sync_ = std::make_shared<Sync>(SyncPolicy(10), *imageSub_, *flowSub_);
     sync_->registerCallback(std::bind(&VizFlow::flowCallback, this, _1, _2));
     drawTracks_ = this->declare_parameter<bool>("show_tracks", false);

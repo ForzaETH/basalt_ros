@@ -52,7 +52,19 @@ set(ROS2_DEPENDENCIES
 
 foreach(pkg ${ROS2_DEPENDENCIES})
   find_package(${pkg} REQUIRED)
+  list(APPEND ROS2_TARGETS ${${pkg}_TARGETS})
 endforeach()
+
+# ament_target_dependencies was removed in Lyrical
+function(link_ros_deps target)
+  if (COMMAND ament_target_dependencies)
+    # ROS2 Humble
+    ament_target_dependencies(${target} ${ROS2_DEPENDENCIES})
+  else()
+    # ROS2 Lyrical
+    target_link_libraries(${target} ${ROS2_TARGETS})
+  endif()
+endfunction()
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -95,7 +107,7 @@ set(CMAKE_CXX_FLAGS "-std=c++17 ${BASALT_CXX_FLAGS} ${BASALT_PASSED_CXX_FLAGS}")
 add_library(vio_utils SHARED
   src/utils.cpp)
 target_link_libraries(vio_utils basalt::basalt)
-ament_target_dependencies(vio_utils ${ROS2_DEPENDENCIES})
+link_ros_deps(vio_utils)
 target_include_directories(vio_utils PUBLIC include)
 
 #
@@ -107,7 +119,7 @@ add_library(vio_frontend SHARED
   src/optical_flow_publisher.cpp)
 
 target_link_libraries(vio_frontend basalt::basalt Eigen3::Eigen TBB::tbb vio_utils)
-ament_target_dependencies(vio_frontend ${ROS2_DEPENDENCIES})
+link_ros_deps(vio_frontend)
 target_include_directories(vio_frontend PUBLIC include)
 rclcpp_components_register_nodes(vio_frontend "basalt_ros::VIOFrontEndNode")
 
@@ -130,7 +142,7 @@ add_library(vio_backend SHARED
   src/optical_flow_subscriber.cpp)
 
 target_link_libraries(vio_backend basalt::basalt Eigen3::Eigen TBB::tbb vio_utils)
-ament_target_dependencies(vio_backend ${ROS2_DEPENDENCIES})
+link_ros_deps(vio_backend)
 target_include_directories(vio_backend PUBLIC include)
 
 rclcpp_components_register_nodes(vio_backend "basalt_ros::VIOBackEndNode")
@@ -150,13 +162,13 @@ add_executable(test_subscriber
   src/imu_subscriber.cpp)
 
 target_link_libraries(test_subscriber basalt::basalt Eigen3::Eigen TBB::tbb)
-ament_target_dependencies(test_subscriber ${ROS2_DEPENDENCIES})
+link_ros_deps(test_subscriber)
 target_include_directories(test_subscriber PRIVATE include)
 
 add_executable(viz_flow_node
   src/viz_flow_node.cpp)
 
-ament_target_dependencies(viz_flow_node ${ROS2_DEPENDENCIES})
+link_ros_deps(viz_flow_node)
 
 
 # --- realsense tools ---

@@ -17,8 +17,8 @@
 #define BASALT_ROS__IMAGE_SUBSCRIBER_HPP_
 
 #include <basalt/optical_flow/optical_flow.h>
-#include <message_filters/subscriber.h>
-#include <message_filters/time_synchronizer.h>
+#include <message_filters/subscriber.hpp>
+#include <message_filters/time_synchronizer.hpp>
 #include <tbb/concurrent_queue.h>
 
 #include <memory>
