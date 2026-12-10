@@ -45,7 +45,7 @@ public:
 
   {
     sync_ = std::make_shared<Sync>(10);
-    #if RCLCPP_VERSION_GTE(28, 0, 0)
+    #if RCLCPP_VERSION_GTE(29, 0, 0)
       const rclcpp::QoS qos(10);
     #else
       const auto qos = rmw_qos_profile_default;
@@ -54,7 +54,7 @@ public:
       this, "left_image", qos);
     flowSub_ = std::make_shared<message_filters::Subscriber<OptFlow>>(
       this, "optical_flow", qos);
-    #if RCLCPP_VERSION_GTE(28, 0, 0)  // Jazzy and later take node interfaces, not Node *
+    #if RCLCPP_VERSION_GTE(29, 0, 0)  // Kilted and later take node interfaces, not Node *
         imagePub_ = image_transport::create_publisher(*this, "flow_image", qos);
     #else
         imagePub_ = image_transport::create_publisher(this, "flow_image", qos);

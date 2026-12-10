@@ -28,7 +28,7 @@ ImageSubscriber::ImageSubscriber(
   const std::string & topic_right)
 : node_(node)
 {
-  #if RCLCPP_VERSION_GTE(28, 0, 0) // Jazzy and later require QoS with queue size first
+  #if RCLCPP_VERSION_GTE(29, 0, 0) // Kilted and later require QoS with queue size first
     const rclcpp::QoS qos(10);
     subs_.push_back(
       std::make_shared<message_filters::Subscriber<Image>>(node_, topic_left, qos));
